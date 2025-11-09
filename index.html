@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ankieta Pomysłów na Serwer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .container-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+        }
+        .input-style {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            transition: all 0.2s;
+        }
+        .input-style:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+        }
+        .submit-button, .nav-button {
+            background-color: #2563eb;
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .submit-button:hover, .nav-button:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+        .nav-button-back {
+            background-color: #64748b;
+        }
+        .nav-button-back:hover {
+            background-color: #475569;
+        }
+
+        .step {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        #success-screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 50;
+        }
+
+        #serverSurveyForm {
+            transition: height 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="survey-container" class="container-card w-full max-w-xl p-8 md:p-10 rounded-2xl shadow-2xl relative overflow-hidden">
+        <h1 class="text-3xl font-extrabold text-center mb-2">Ankieta nr 2</h1>
+        <p class="text-slate-600 mb-6 text-center text-sm">
+            Co powinniśmy dodać na nowym serwerze?
+        </p>
+
+        <div class="mb-8" id="progress-container">
+            <div class="flex justify-between text-sm font-medium text-slate-500 mb-1">
+                <span id="step-info">Krok 1 z 3</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 33.3%;"></div>
+            </div>
+        </div>
+
+        <form id="serverSurveyForm" method="POST" enctype="multipart/form-data" class="relative" action="https://formspree.io/f/xnnlagvz">
+
+            <div id="step-1" class="step pt-2 pb-2">
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold mb-4">1. Wprowadź swój e-mail</h2>
+                    <div>
+                        <label for="email" class="block text-sm font-medium mb-2">Twój adres e-mail (do kontaktu)</label>
+                        <input type="email" id="email" name="Email" required class="w-full p-3 rounded-lg input-style" placeholder="twoj.email@przyklad.com">
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end">
+                    <button type="button" onclick="nextStep()" class="nav-button py-3 px-6 rounded-lg font-semibold shadow-md">Dalej</button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step pt-2 pb-2 hidden">
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold mb-4">2. Podaj tytuł pomysłu</h2>
+                    <div>
+                        <label for="title" class="block text-sm font-medium mb-2">Tytuł Twojego Pomysłu</label>
+                        <input type="text" id="title" name="Tytul_Pomyslu" required class="w-full p-3 rounded-lg input-style" placeholder="np. Nowy system ekonomii...">
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="prevStep()" class="nav-button-back py-3 px-6 rounded-lg font-semibold shadow-md">Wstecz</button>
+                    <button type="button" onclick="nextStep()" class="nav-button py-3 px-6 rounded-lg font-semibold shadow-md">Dalej</button>
+                </div>
+            </div>
+
+            <div id="step-3" class="step pt-2 pb-2 hidden">
+                <div class="space-y-6">
+                    <h2 class="text-xl font-bold mb-4">3. Szczegóły Twojego Pomysłu</h2>
+                    <div>
+                        <label for="suggestion" class="block text-sm font-medium mb-2">Szczegółowa Sugestia</label>
+                        <textarea id="suggestion" name="Szczegolowa_Sugestia" rows="10" required class="w-full p-3 rounded-lg input-style resize-none" placeholder="Opisz swój pomysł jak najdokładniej..."></textarea>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button type="button" onclick="prevStep()" class="nav-button-back py-3 px-6 rounded-lg font-semibold shadow-md">Wstecz</button>
+                    <button type="submit" id="submitButton" class="submit-button py-3 px-6 rounded-lg font-semibold shadow-lg">Wyślij Pomysł</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="success-screen" class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-white/95 backdrop-blur-sm">
+            <svg id="success-icon" class="w-20 h-20 text-green-500 mb-6 transition-transform duration-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: scale(0);">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <h2 class="text-3xl font-extrabold text-blue-600 mb-3">Pomysł wysłany!</h2>
+            <p class="text-xl font-medium text-slate-700">Dziękujemy za rozwijanie serwera dc OSC4R_ HUB.</p>
+        </div>
+    </div>
+
+    <div class="mt-6 text-center text-slate-500 text-xs">
+        <a href="https://formspree.io" target="_blank" class="flex items-center justify-center space-x-2">
+            <span>Zasilane przez</span>
+            <img src="https://formspree.io/static/81f34291e348b636ef005a5039c42114.svg" alt="Logo Formspree" class="h-4">
+        </a>
+    </div>
+
+    <script>
+        const steps = [
+            document.getElementById('step-1'),
+            document.getElementById('step-2'),
+            document.getElementById('step-3')
+        ];
+        const stepInfo = document.getElementById('step-info');
+        const progressBar = document.getElementById('progress-bar');
+        const successScreen = document.getElementById('success-screen');
+        const successIcon = document.getElementById('success-icon');
+        const formElement = document.getElementById('serverSurveyForm');
+        const progressContainer = document.getElementById('progress-container');
+        let currentStep = 0;
+
+        function updateUI() {
+            const progress = (currentStep + 1) / steps.length * 100;
+            progressBar.style.width = `${progress}%`;
+            stepInfo.textContent = `Krok ${currentStep + 1} z ${steps.length}`;
+
+            const targetStep = steps[currentStep];
+
+            targetStep.classList.remove('hidden');
+            targetStep.style.position = 'static'; 
+            const targetHeight = targetStep.scrollHeight;
+            targetStep.style.position = 'absolute'; 
+            
+            formElement.style.height = `${targetHeight}px`;
+
+            steps.forEach((step, index) => {
+                const isCurrent = index === currentStep;
+
+                if (isCurrent) {
+                    step.classList.remove('hidden', 'opacity-0');
+                    step.classList.add('opacity-100');
+                } else {
+                    step.classList.remove('opacity-100');
+                    step.classList.add('opacity-0');
+                    
+                    setTimeout(() => {
+                         if (currentStep !== index) {
+                            step.classList.add('hidden');
+                         }
+                    }, 500); 
+                }
+            });
+        }
+
+        function validateStep(stepIndex) {
+            let isValid = true;
+            const currentStepElement = steps[stepIndex];
+            const requiredInputs = currentStepElement.querySelectorAll('[required]:not(.hidden)');
+
+            requiredInputs.forEach(input => {
+                if (!input.value.trim() || (input.type === 'email' && !input.checkValidity())) {
+                    input.focus();
+                    input.style.borderColor = '#ef4444';
+                    setTimeout(() => {
+                        input.style.borderColor = '#cbd5e1';
+                    }, 1000);
+                    isValid = false;
+                }
+            });
+            return isValid;
+        }
+
+        function nextStep() {
+            if (validateStep(currentStep)) {
+                if (currentStep < steps.length - 1) {
+                    currentStep++;
+                    updateUI();
+                }
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateUI();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUI(); 
+        });
+
+
+        document.getElementById('serverSurveyForm').addEventListener('submit', function(event) {
+            
+            if (!validateStep(currentStep)) {
+                event.preventDefault();
+                return;
+            }
+
+            event.preventDefault();
+
+            const form = event.target;
+            const submitButton = document.getElementById('submitButton');
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Wysyłanie...';
+            
+            const formActionUrl = form.getAttribute('action');
+            const formData = new FormData(form);
+
+            fetch(formActionUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(async (response) => {
+                if (response.ok) {
+                    showSuccessScreen();
+                    form.reset();
+                } else {
+                    alert('Wystąpił błąd podczas wysyłania. Spróbuj ponownie.'); 
+
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Wyślij Pomysł';
+                }
+            })
+            .catch((error) => {
+                alert('Wystąpił błąd sieci lub krytyczny. Spróbuj ponownie. Błąd: ' + error.message);
+                submitButton.disabled = false;
+                submitButton.textContent = 'Wyślij Pomysł';
+            });
+        });
+
+        function showSuccessScreen() {
+            const container = document.getElementById('survey-container');
+            
+            formElement.style.opacity = 0;
+            progressContainer.style.opacity = 0;
+
+            container.style.height = '400px'; 
+
+            setTimeout(() => {
+                formElement.style.display = 'none';
+                progressContainer.style.display = 'none';
+                successScreen.style.display = 'flex';
+                
+                setTimeout(() => {
+                    successScreen.style.opacity = 1;
+                    successIcon.style.transform = 'scale(1)';
+                }, 50);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
